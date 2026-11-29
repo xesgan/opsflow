@@ -2,6 +2,7 @@ package org.example.config;
 
 import org.example.security.SecurityAccessDeniedHandler;
 import org.example.security.SecurityAuthenticationEntryPoint;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -21,7 +22,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityAuthenticationEntryPoint authenticationEntryPoint,
-            SecurityAccessDeniedHandler accessDeniedHandler
+            SecurityAccessDeniedHandler accessDeniedHandler,
+            @Value("${opsflow.docs.enabled:false}") boolean docsEnabled
     ) throws Exception {
 
         http
@@ -35,34 +37,45 @@ public class SecurityConfig {
 
                 .httpBasic(AbstractHttpConfigurer::disable)
 
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> {
 
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/auth/login").permitAll()
+                    if (docsEnabled) {
+                        auth.requestMatchers(HttpMethod.GET,
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml"
+                        ).permitAll();
+                    }
 
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/work-orders",
-                                "/api/work-orders/*")
-                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+                    auth
+                            .requestMatchers(HttpMethod.POST,
+                                    "/api/auth/login").permitAll()
 
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/work-orders")
-                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.GET,
+                                    "/api/work-orders",
+                                    "/api/work-orders/*")
+                            .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
 
-                        .requestMatchers(HttpMethod.PATCH,
-                                "/api/work-orders/*/inprogress",
-                                "/api/work-orders/*/resolve")
-                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.POST,
+                                    "/api/work-orders")
+                            .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
 
-                        .requestMatchers(HttpMethod.PATCH,
-                                "/api/work-orders/*/assignment",
-                                "/api/work-orders/*/close",
-                                "/api/work-orders/*/cancel",
-                                "/api/work-orders/*/reopen")
-                        .hasAnyRole("SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.PATCH,
+                                    "/api/work-orders/*/inprogress",
+                                    "/api/work-orders/*/resolve")
+                            .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
 
-                        .anyRequest().denyAll()
-                )
+                            .requestMatchers(HttpMethod.PATCH,
+                                    "/api/work-orders/*/assignment",
+                                    "/api/work-orders/*/close",
+                                    "/api/work-orders/*/cancel",
+                                    "/api/work-orders/*/reopen")
+                            .hasAnyRole("SUPERVISOR", "ADMIN")
+
+                            .anyRequest().denyAll();
+                })
 
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
