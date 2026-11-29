@@ -4,9 +4,9 @@ import jakarta.validation.Valid;
 import org.example.dto.AssignOrderRequest;
 import org.example.dto.CreateWorkOrderRequest;
 import org.example.dto.WorkOrderResponse;
+import org.example.exceptions.WorkOrderNotFoundException;
 import org.example.models.WorkOrder;
 import org.example.services.WorkOrderService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +34,7 @@ public class WorkOrderController {
         return workOrderService.findWorkOrder(id)
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     @GetMapping("/api/work-orders")
@@ -46,86 +46,52 @@ public class WorkOrderController {
 
     @PatchMapping("/api/work-orders/{id}/assignment")
     public ResponseEntity<WorkOrderResponse> assignOrder(@PathVariable UUID id, @Valid @RequestBody AssignOrderRequest request) {
-        try {
-            return workOrderService.assignWorkOrder(id, request.assignedTo())
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+
+        return workOrderService.assignWorkOrder(id, request.assignedTo())
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
+
     }
 
     @PatchMapping("/api/work-orders/{id}/inprogress")
     public ResponseEntity<WorkOrderResponse> startOrder(@PathVariable UUID id) {
-        try {
-            return workOrderService.startOrder(id)
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        return workOrderService.startOrder(id)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     @PatchMapping("/api/work-orders/{id}/resolve")
     public ResponseEntity<WorkOrderResponse> resolveOrder(@PathVariable UUID id) {
-        try {
-            return workOrderService.resolveOrder(id)
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        return workOrderService.resolveOrder(id)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     @PatchMapping("/api/work-orders/{id}/close")
     public ResponseEntity<WorkOrderResponse> closeOrder(@PathVariable UUID id) {
-        try {
-            return workOrderService.closeOrder(id)
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        return workOrderService.closeOrder(id)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     @PatchMapping("/api/work-orders/{id}/cancel")
     public ResponseEntity<WorkOrderResponse> cancelOrder(@PathVariable UUID id) {
-        try {
-            return workOrderService.cancelOrder(id)
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        return workOrderService.cancelOrder(id)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     @PatchMapping("/api/work-orders/{id}/reopen")
     public ResponseEntity<WorkOrderResponse> reopenOrder(@PathVariable UUID id) {
-        try {
-            return workOrderService.reopenOrder(id)
-                    .map(this::toResponse)
-                    .map(ResponseEntity::ok)
-                    .orElseGet(() -> ResponseEntity.notFound().build());
-        } catch (IllegalStateException ex) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+        return workOrderService.reopenOrder(id)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new WorkOrderNotFoundException(id));
     }
 
     // Auxiliar mapping method

@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import org.example.exceptions.InvalidWorkOrderArgumentException;
+import org.example.exceptions.InvalidWorkOrderStateException;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -42,7 +44,7 @@ public class WorkOrder {
 
     public void setTitle(String title) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title cannot be null or empty");
+            throw new InvalidWorkOrderArgumentException("Title cannot be null or empty");
         }
         this.title = title;
     }
@@ -53,7 +55,7 @@ public class WorkOrder {
 
     public void setDescription(String description) {
         if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Description cannot be null or empty");
+            throw new InvalidWorkOrderArgumentException("Description cannot be null or empty");
         }
         this.description = description;
     }
@@ -76,37 +78,35 @@ public class WorkOrder {
 
     public void assign(String assignedTo) {
         if (status != WorkOrderStatus.OPEN) {
-            throw new IllegalStateException("Solo se pueden asignar órdenes abiertas");
+            throw new InvalidWorkOrderStateException("Solo se pueden asignar órdenes abiertas");
         }
         if (assignedTo == null || assignedTo.isBlank()) {
-            throw new IllegalArgumentException("El responsable es obligatorio");
+            throw new InvalidWorkOrderArgumentException("El responsable es obligatorio");
         }
-        if (getStatus() == WorkOrderStatus.OPEN) {
-            this.assignedTo = assignedTo;
-            this.status = WorkOrderStatus.ASSIGNED;
-        }
+        this.assignedTo = assignedTo;
+        this.status = WorkOrderStatus.ASSIGNED;
     }
 
     public void inProgress() {
         if (status != WorkOrderStatus.ASSIGNED) {
-            throw new IllegalStateException("Solo se pueden poner en marcha las órdenes que estén asignadas");
+            throw new InvalidWorkOrderStateException("Solo se pueden poner en marcha las órdenes que estén asignadas");
         }
         if (assignedTo.isBlank() || assignedTo.isEmpty()) {
-            throw new IllegalArgumentException("El responsable es obligatorio");
+            throw new InvalidWorkOrderArgumentException("El responsable es obligatorio");
         }
         this.status = WorkOrderStatus.IN_PROGRESS;
     }
 
     public void resolve() {
         if (status != WorkOrderStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Solo se pueden resolver las órdenes que estén empezadas");
+            throw new InvalidWorkOrderStateException("Solo se pueden resolver las órdenes que estén empezadas");
         }
         this.status = WorkOrderStatus.RESOLVED;
     }
 
     public void close() {
         if (status != WorkOrderStatus.RESOLVED) {
-            throw new IllegalStateException("Solo se pueden cerrar las órdenes resueltas");
+            throw new InvalidWorkOrderStateException("Solo se pueden cerrar las órdenes resueltas");
         }
         this.status = WorkOrderStatus.CLOSED;
     }
@@ -126,14 +126,14 @@ public class WorkOrder {
 
     public void cancel() {
         if (status != WorkOrderStatus.OPEN && status != WorkOrderStatus.ASSIGNED && status != WorkOrderStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Solo se pueden cancelar ordenes abiertas, asignadas o en progreso");
+            throw new InvalidWorkOrderStateException("Solo se pueden cancelar ordenes abiertas, asignadas o en progreso");
         }
         this.status = WorkOrderStatus.CANCELLED;
     }
 
     public void reopen() {
-        if(status != WorkOrderStatus.RESOLVED){
-            throw new IllegalStateException("Solo se pueden reabrir las ordenes resueltas");
+        if (status != WorkOrderStatus.RESOLVED) {
+            throw new InvalidWorkOrderStateException("Solo se pueden reabrir las ordenes resueltas");
         }
         this.status = WorkOrderStatus.IN_PROGRESS;
     }
