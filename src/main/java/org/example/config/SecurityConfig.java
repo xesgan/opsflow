@@ -1,5 +1,6 @@
 package org.example.config;
 
+import org.example.security.SecurityAccessDeniedHandler;
 import org.example.security.SecurityAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,7 +20,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityAuthenticationEntryPoint authenticationEntryPoint
+            SecurityAuthenticationEntryPoint authenticationEntryPoint,
+            SecurityAccessDeniedHandler accessDeniedHandler
     ) throws Exception {
 
         http
@@ -35,25 +37,41 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/auth/login"
-                        ).permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/login").permitAll()
 
-                        .requestMatchers(
+                        .requestMatchers(HttpMethod.GET,
                                 "/api/work-orders",
-                                "/api/work-orders/**"
-                        ).authenticated()
+                                "/api/work-orders/*")
+                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/work-orders")
+                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+
+                        .requestMatchers(HttpMethod.PATCH,
+                                "/api/work-orders/*/inprogress",
+                                "/api/work-orders/*/resolve")
+                        .hasAnyRole("USER", "SUPERVISOR", "ADMIN")
+
+                        .requestMatchers(HttpMethod.PATCH,
+                                "/api/work-orders/*/assignment",
+                                "/api/work-orders/*/close",
+                                "/api/work-orders/*/cancel",
+                                "/api/work-orders/*/reopen")
+                        .hasAnyRole("SUPERVISOR", "ADMIN")
 
                         .anyRequest().denyAll()
                 )
 
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
 
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(
                                         jwtAuthenticationConverter()
