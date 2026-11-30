@@ -12,6 +12,10 @@ OpsFlow is a full-stack application for managing internal operational work order
 
 ![OpsFlow dashboard with demonstration work orders](docs/screenshots/dashboard.png)
 
+### Work order detail
+
+![OpsFlow work order details](docs/screenshots/work-order-detail.png)
+
 ### Authentication
 
 ![OpsFlow login screen](docs/screenshots/login.png)
