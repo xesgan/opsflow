@@ -222,4 +222,46 @@ class WorkOrderIntegrationTest {
                 .andExpect(jsonPath("$.status").value("CLOSED"))
                 .andExpect(jsonPath("$.assignedTo").value("Technician 01"));
     }
+
+    @Test
+    void shouldPreserveStateWhenTransitionIsInvalid() throws Exception {
+
+        String authorization = "Bearer " + login();
+
+        String response = mockMvc.perform(
+                        post("/api/work-orders")
+                                .header("Authorization", authorization)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                    {
+                                        "title": "Transaction test",
+                                        "description": "Verify state consistency"
+                                    }
+                                    """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String id = objectMapper.readTree(response)
+                .get("id")
+                .asText();
+
+        String url = "/api/work-orders/" + id;
+
+        // Attempt an invalid transition: OPEN -> CLOSED
+        mockMvc.perform(
+                        patch(url + "/close")
+                                .header("Authorization", authorization))
+                .andExpect(status().isConflict());
+
+        // Verify that the persisted state remains unchanged
+        mockMvc.perform(
+                        get(url)
+                                .header("Authorization", authorization))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.assignedTo").isEmpty());
+    }
 }

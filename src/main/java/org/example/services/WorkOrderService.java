@@ -3,15 +3,17 @@ package org.example.services;
 import org.example.models.WorkOrder;
 import org.example.repositories.WorkOrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class WorkOrderService {
 
-    private WorkOrderRepository workOrderRepository;
+    private final WorkOrderRepository workOrderRepository;
 
     public WorkOrderService(WorkOrderRepository workOrderRepository) {
         this.workOrderRepository = workOrderRepository;
@@ -23,10 +25,12 @@ public class WorkOrderService {
         return workOrder;
     }
 
+    @Transactional(readOnly = true)
     public Optional<WorkOrder> findWorkOrder(UUID id) {
         return workOrderRepository.findById(id);
     }
 
+    @Transactional(readOnly = true)
     public List<WorkOrder> findAllWorkOrders() {
         return workOrderRepository.findAll();
     }
