@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Login from './components/Login'
+import Dashboard from './components/Dashboard'
 import { decodeToken } from './auth'
 import './App.css'
 
@@ -12,40 +13,34 @@ export default function App() {
     setSession({
       token: response.accessToken,
       username: claims.sub,
-      roles: claims.roles,
+      roles: claims.roles.filter(role => role.startsWith('ROLE_')),
       expiresAt: claims.exp * 1000,
     })
   }
 
-  function handleLogout() {
+  const handleLogout = useCallback(() => {
     setSession(null)
-  }
+  }, [])
 
   useEffect(() => {
     if (!session) return
 
     const timeout = setTimeout(
-        () => setSession(null),
+        handleLogout,
         Math.max(0, session.expiresAt - Date.now())
     )
 
     return () => clearTimeout(timeout)
-  }, [session])
+  }, [session, handleLogout])
 
   if (!session) {
     return <Login onLogin={handleLogin} />
   }
 
   return (
-      <main className="dashboard">
-        <header>
-          <h1>OpsFlow</h1>
-          <button onClick={handleLogout}>Logout</button>
-        </header>
-
-        <h2>Welcome, {session.username}</h2>
-        <p>Roles: {session.roles.join(', ')}</p>
-        <p>You are successfully authenticated.</p>
-      </main>
+      <Dashboard
+          session={session}
+          onLogout={handleLogout}
+      />
   )
 }
