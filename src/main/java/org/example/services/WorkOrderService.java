@@ -2,6 +2,8 @@ package org.example.services;
 
 import org.example.models.WorkOrder;
 import org.example.repositories.WorkOrderRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +15,9 @@ import java.util.UUID;
 @Transactional
 public class WorkOrderService {
 
+    private static final Logger logger =
+            LoggerFactory.getLogger(WorkOrderService.class);
+
     private final WorkOrderRepository workOrderRepository;
 
     public WorkOrderService(WorkOrderRepository workOrderRepository) {
@@ -22,6 +27,7 @@ public class WorkOrderService {
     public WorkOrder crearWorkOrder(String title, String description) {
         WorkOrder workOrder = new WorkOrder(title, description);
         workOrderRepository.save(workOrder);
+        logger.info("Work order created: id={}", workOrder.getId());
         return workOrder;
     }
 
@@ -43,6 +49,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.assign(assignedTo);
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order assigned: id={}", id);
         return Optional.of(savedOrder);
     }
 
@@ -54,6 +61,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.inProgress();
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order started: id={}", id);
         return Optional.of(savedOrder);
     }
 
@@ -65,6 +73,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.resolve();
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order resolved: id={}", id);
         return Optional.of(savedOrder);
     }
 
@@ -76,6 +85,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.close();
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order closed: id={}", id);
         return Optional.of(savedOrder);
     }
 
@@ -87,6 +97,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.cancel();
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order cancelled: id={}", id);
         return Optional.of(savedOrder);
     }
 
@@ -98,6 +109,7 @@ public class WorkOrderService {
         WorkOrder workOrder = order.get();
         workOrder.reopen();
         WorkOrder savedOrder = workOrderRepository.save(workOrder);
+        logger.info("Work order reopened: id={}", id);
         return Optional.of(savedOrder);
     }
 }

@@ -50,6 +50,13 @@ public class SecurityConfig {
                     }
 
                     auth
+                            // NUEVO: Actuator
+                            .requestMatchers(HttpMethod.GET,
+                                    "/actuator/health",
+                                    "/actuator/health/liveness",
+                                    "/actuator/health/readiness")
+                            .permitAll()
+
                             .requestMatchers(HttpMethod.POST,
                                     "/api/auth/login").permitAll()
 
