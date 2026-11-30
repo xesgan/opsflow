@@ -44,3 +44,34 @@ export function login(username, password) {
         body: { username, password },
     })
 }
+
+export function getWorkOrders(token) {
+    return apiRequest('/work-orders', { token })
+}
+
+export function getWorkOrder(token, id) {
+    return apiRequest(`/work-orders/${id}`, { token })
+}
+
+export function createWorkOrder(token, title, description) {
+    return apiRequest('/work-orders', {
+        method: 'POST',
+        token,
+        body: { title, description },
+    })
+}
+
+export function assignWorkOrder(token, id, assignedTo) {
+    return apiRequest(`/work-orders/${id}/assignment`, {
+        method: 'PATCH',
+        token,
+        body: { assignedTo },
+    })
+}
+
+export function transitionWorkOrder(token, id, action) {
+    return apiRequest(`/work-orders/${id}/${action}`, {
+        method: 'PATCH',
+        token,
+    })
+}
