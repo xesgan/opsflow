@@ -85,3 +85,57 @@ On Windows:
 ```
 
 Integration tests do not require a running OpsFlow instance, development database or local credentials. Testcontainers manages the temporary database lifecycle automatically.
+
+## Frontend
+
+OpsFlow includes a React frontend built with Vite and served through Nginx.
+
+### Features
+
+- JWT authentication and session management.
+- Work order dashboard with status counters.
+- Work order creation, assignment and lifecycle management.
+- Role-based actions.
+- Search and status filtering.
+- Responsive layout and API error handling.
+
+### Running the full application
+
+After configuring the environment variables described in the setup section, run:
+
+```bash
+docker compose up -d --build
+```
+
+| Service | Address |
+|---|---|
+| Web application | http://localhost:3000 |
+| REST API | http://localhost:8080 |
+| Swagger UI (development profile) | http://localhost:8080/swagger-ui.html |
+
+Nginx serves the frontend assets and forwards API requests to Spring Boot through the internal Docker network.
+
+### Frontend development
+
+On Docker Desktop, the Vite development server can run inside a Linux container:
+
+```powershell
+docker run --rm -it `
+    --name opsflow-frontend-dev `
+    -p 127.0.0.1:5173:5173 `
+    -v "${PWD}/frontend:/app" `
+    -v opsflow_frontend_modules:/app/node_modules `
+    -w /app `
+    node:26-bookworm-slim `
+    sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+```
+
+The backend must be running on port 8080.
+
+### Frontend limitations
+
+- Authentication tokens are stored in memory.
+- Reloading the application requires signing in again.
+- Search and filtering are performed client-side.
+- Authorization is enforced by the backend.
+- CI validates frontend linting and compilation. Automated browser tests are not yet included.

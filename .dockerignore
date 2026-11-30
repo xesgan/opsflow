@@ -8,3 +8,4 @@ start-dev.ps1
 *.log
 *.dump
 OpsFlowDB/
+frontend/
