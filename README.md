@@ -1,5 +1,5 @@
 # OpsFlow
-
+[![OpsFlow CI](https://github.com/xesgan/opsflow/actions/workflows/ci.yml/badge.svg)](https://github.com/xesgan/opsflow/actions/workflows/ci.yml)
 Backend application for managing internal work orders.
 
 ## Current Status
