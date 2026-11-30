@@ -6,6 +6,16 @@
 
 OpsFlow is a full-stack application for managing internal operational work orders, from creation and assignment to resolution and closure. It is a backend engineering portfolio project focused on domain logic, REST API design, persistence, security, automated testing and reproducible delivery.
 
+## Application screenshots
+
+### Work order dashboard
+
+![OpsFlow dashboard with demonstration work orders](docs/screenshots/dashboard.png)
+
+### Authentication
+
+![OpsFlow login screen](docs/screenshots/login.png)
+
 ## Features
 
 - Work order creation, assignment and lifecycle management.
