@@ -34,5 +34,13 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    image: opsflow-frontend:local
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - app
+
 volumes:
   postgres_data:
