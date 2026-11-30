@@ -1,5 +1,6 @@
 # OpsFlow
 [![OpsFlow CI](https://github.com/xesgan/opsflow/actions/workflows/ci.yml/badge.svg)](https://github.com/xesgan/opsflow/actions/workflows/ci.yml)
+
 Backend application for managing internal work orders.
 
 ## Current Status
@@ -59,3 +60,28 @@ PostgreSQL data is stored in a persistent Docker volume. Removing containers doe
 **Warning:** `docker compose down -v` removes the database volume and its stored data.
 
 Development credentials must never be used in production. Do not commit the `.env` file.
+
+## Testing
+
+OpsFlow includes unit, controller, security and integration tests.
+
+Integration tests use Testcontainers to start an isolated PostgreSQL 16 instance and verify the application against a real database.
+
+### Requirements
+
+- Java 25
+- Docker running
+
+### Run all tests
+
+```bash
+./mvnw clean verify
+```
+
+On Windows:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Integration tests do not require a running OpsFlow instance, development database or local credentials. Testcontainers manages the temporary database lifecycle automatically.
